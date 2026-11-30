@@ -322,6 +322,17 @@ El servicio concede `SERVICE_START | SERVICE_STOP | SERVICE_QUERY_STATUS` a usua
 
 ---
 
+## 🎮 GPU Optimizer (independiente)
+
+Tab dedicado “Optimización GPU” con:
+
+- Toggle independiente del optimizador de CPU.
+- Contención de procesos con alto uso de GPU (reversible).
+- Prioridad GPU del primer plano (genérico, con fallback).
+- Métricas por adaptador y estado del servicio.
+- Explicación integrada en la UI.
+- Soporte genérico para DirectX, Vulkan y OpenGL (la medición de frame time real solo está disponible en DirectX; en Vulkan/OpenGL se usa modo seguro).
+
 ## 📄 Licencia / estado
 
 Proyecto en desarrollo. Todos los cambios de optimización son reversibles y se validan con A/B o modo seguro antes de aplicarse.
