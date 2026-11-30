@@ -284,6 +284,17 @@ namespace Optimization
         std::string status;
     };
 
+    struct GpuOptimizerSnapshot
+    {
+        bool enabled = false;
+        std::uint32_t containedProcesses = 0;
+        std::uint32_t revertedProcesses = 0;
+        double foregroundGpuUsagePercent = 0.0;
+        double temperatureCelsius = 0.0;
+        bool hasTemperature = false;
+        std::string status;
+    };
+
     struct StutterSnapshot
     {
         bool available = false;
@@ -357,6 +368,7 @@ namespace Optimization
         ContainmentSnapshot containment;
         StutterSnapshot stutter;
         EnergySnapshot energy;
+        GpuOptimizerSnapshot gpuOptimizer;
         DiagnosticsSnapshot diagnostics;
         std::vector<AuditEntry> audit;
         std::vector<ProcessPlan> processes;

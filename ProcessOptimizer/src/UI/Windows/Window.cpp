@@ -608,7 +608,8 @@ void Window::RenderDashboard()
         {3, UI::Localization::Text::Gpu},
         {4, UI::Localization::Text::Processes},
         {5, UI::Localization::Text::Optimization},
-        {6, UI::Localization::Text::Settings}
+        {6, UI::Localization::Text::GpuOptimizer},
+        {7, UI::Localization::Text::Settings}
     };
 
     for (const PageEntry& page : pages)
@@ -961,6 +962,42 @@ void Window::RenderRegionContent()
     }
 
     case 6:
+    {
+        Optimization::OptimizerState optimizer{};
+        bool hasOptimizer = false;
+        {
+            std::lock_guard<std::mutex> lock(
+                sharedState_->mutex);
+            hasOptimizer = sharedState_->hasOptimizer;
+            if (hasOptimizer)
+                optimizer = sharedState_->optimizer;
+        }
+
+        const UI::Screens::GpuOptimizer::
+            GpuOptimizerCommand gpuCommand =
+            UI::Screens::GpuOptimizer::
+                GpuOptimizerScreen::Render(
+                    palette_,
+                    themeSettings_.language,
+                    hasOptimizer ? optimizer
+                                 : Optimization::OptimizerState{},
+                    serviceMode_.load());
+
+        if (gpuCommand.toggle)
+        {
+            IPC::PipeClient client;
+            client.SetGpuOptimizerConfig(
+                gpuCommand.enabled);
+
+            scheduler_.Invalidate(
+                UI::Core::UiComponent::OptimizationPage);
+            RequestFrame();
+        }
+
+        break;
+    }
+
+    case 7:
     {
         UI::Theme::AppSettings settings =
             themeSettings_;

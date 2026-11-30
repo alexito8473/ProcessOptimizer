@@ -46,6 +46,8 @@ namespace Service
         std::uint32_t SetAb(const Optimization::AbResult& ab);
         std::uint32_t SetContainment(
             const Optimization::ContainmentSnapshot& containment);
+        std::uint32_t SetGpuOptimizer(
+            const Optimization::GpuOptimizerSnapshot& gpuOptimizer);
         std::uint32_t SetStutter(
             const Optimization::StutterSnapshot& stutter);
         std::uint32_t SetEnergy(

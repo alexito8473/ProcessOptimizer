@@ -124,6 +124,7 @@ namespace UI::Localization
         ServiceActionFailed,
 
         Optimization,
+        GpuOptimizer,
         OptimizationDescription,
         OptimizerOff,
         OptimizerBalanced,

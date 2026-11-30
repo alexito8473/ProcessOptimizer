@@ -27,6 +27,7 @@
 #include "../Screens/Gpu/GpuDashboard.h"
 #include "../Screens/Process/ProcessDashboard.h"
 #include "../Screens/Optimization/OptimizationScreen.h"
+#include "../Screens/GpuOptimizer/GpuOptimizerScreen.h"
 #include "../Screens/Settings/SettingsScreen.h"
 #include "../Theme/Theme.h"
 

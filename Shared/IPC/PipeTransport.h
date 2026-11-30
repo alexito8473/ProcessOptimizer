@@ -85,6 +85,7 @@ namespace IPC
         bool SetExperimentalProfile(bool enabled);
         bool SetEtwStutterProbe(bool enabled);
         bool SetContainment(bool enabled);
+        bool SetGpuOptimizerConfig(bool enabled);
 
         ConnectionIssue LastIssue() const { return lastIssue_; }
         std::uint32_t RemoteVersion() const { return remoteVersion_; }

@@ -339,6 +339,18 @@ namespace Service
         return ChangeMask::Optimization;
     }
 
+    std::uint32_t MonitorState::SetGpuOptimizer(
+        const Optimization::GpuOptimizerSnapshot& gpuOptimizer)
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        state_.optimizer.gpuOptimizer = gpuOptimizer;
+        state_.hasOptimizer = true;
+        state_.changedMask = ChangeMask::Optimization;
+        ++state_.sequence;
+        state_.timestampMs = NowMs();
+        return ChangeMask::Optimization;
+    }
+
     std::uint32_t MonitorState::SetStutter(
         const Optimization::StutterSnapshot& stutter)
     {

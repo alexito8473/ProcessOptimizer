@@ -124,6 +124,7 @@ namespace UI::Localization
             "The service action failed",
 
             "CPU optimization",
+            "GPU Optimization",
             "Apply the real plan to processes and threads",
             "Off",
             "Balanced",
@@ -376,6 +377,7 @@ namespace UI::Localization
             "No se pudo completar la acci\303\263n",
 
             "Optimizaci\303\263n de CPU",
+            "Optimizacion GPU",
             "Aplica el plan real a procesos e hilos",
             "Apagado",
             "Balanceado",

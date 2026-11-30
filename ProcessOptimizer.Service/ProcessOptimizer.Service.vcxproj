@@ -151,6 +151,7 @@
     <ClCompile Include="src\Service\ServiceApp.cpp" />
     <ClCompile Include="..\Shared\Service\ServiceControl.cpp" />
     <ClCompile Include="src\Service\ServiceHost.cpp" />
+    <ClCompile Include="..\Shared\Optimization\GpuOptimizer.cpp" />
     <ClCompile Include="..\Shared\Monitoring\GpuMonitor\GpuCapabilities\GpuCapabilities.cpp" />
     <ClCompile Include="..\Shared\Monitoring\GpuMonitor\GpuDriverInfo\GpuDriverInfo.cpp" />
     <ClCompile Include="..\Shared\Monitoring\GpuMonitor\GpuEnumerator\GpuEnumerator.cpp" />

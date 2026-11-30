@@ -513,6 +513,19 @@ namespace IPC
             responsePayload);
     }
 
+    bool PipeClient::SetGpuOptimizerConfig(bool enabled)
+    {
+        ToggleCommand command;
+        command.enabled = enabled;
+
+        std::vector<std::uint8_t> responsePayload;
+        return RoundTrip(
+            Request::SetGpuOptimizerConfig,
+            ResponseType::Ack,
+            Serialize(command),
+            responsePayload);
+    }
+
     bool PipeClient::RoundTrip(
         Request request,
         ResponseType expected,

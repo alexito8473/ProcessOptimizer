@@ -8,6 +8,7 @@
 #include "Optimization/FrameProbe.h"
 #include "Optimization/AbController.h"
 #include "Optimization/BackgroundContainment.h"
+#include "Optimization/GpuOptimizer.h"
 #include "Optimization/StutterCorrelator.h"
 #include "Optimization/EnergyManager.h"
 #include "Optimization/ResourceDiagnostics.h"
@@ -54,6 +55,7 @@ namespace Service
         std::unique_ptr<Optimization::FrameProbe> frameProbe_;
         std::unique_ptr<Optimization::AbController> ab_;
         std::unique_ptr<Optimization::BackgroundContainment> containment_;
+        std::unique_ptr<Optimization::GpuOptimizer> gpuOptimizer_;
         std::unique_ptr<Optimization::StutterCorrelator> stutter_;
         std::unique_ptr<Optimization::EnergyManager> energy_;
         std::unique_ptr<Optimization::ResourceDiagnostics> diagnostics_;

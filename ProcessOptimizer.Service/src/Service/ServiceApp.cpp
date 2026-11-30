@@ -195,6 +195,19 @@ namespace Service
         // encuentra evidencia de interferencia con el frame time.
         containment_->SetEnabled(true);
 
+        gpuOptimizer_ =
+            std::make_unique<Optimization::GpuOptimizer>(
+                [this](
+                    const Optimization::GpuOptimizerSnapshot& snapshot)
+                {
+                    state_.SetGpuOptimizer(snapshot);
+                },
+                [this](const Optimization::AuditEntry& entry)
+                {
+                    state_.AddAudit(entry);
+                });
+        gpuOptimizer_->SetEnabled(false);
+
         diagnostics_ =
             std::make_unique<Optimization::ResourceDiagnostics>();
         diagnostics_->Refresh(topology_);
@@ -531,6 +544,32 @@ namespace Service
                     return true;
                 }
 
+                if (request ==
+                    IPC::Request::SetGpuOptimizerConfig)
+                {
+                    IPC::ToggleCommand command;
+                    if (!IPC::Deserialize(
+                            payload.data(),
+                            payload.size(),
+                            command) ||
+                        !gpuOptimizer_)
+                    {
+                        return false;
+                    }
+                    gpuOptimizer_->SetEnabled(command.enabled);
+                    Optimization::AuditEntry entry{};
+                    entry.timeMs = GetTickCount64();
+                    entry.action = command.enabled
+                        ? "GPU Optimizer activado"
+                        : "GPU Optimizer desactivado";
+                    entry.target = "GPU";
+                    entry.detail =
+                        "Optimizacion GPU independiente";
+                    entry.reverted = !command.enabled;
+                    state_.AddAudit(entry);
+                    return true;
+                }
+
                 return false;
             };
 
@@ -811,6 +850,14 @@ namespace Service
                 containment_->OnProcesses(
                     processes, stutterState, topology,
                     foreground, game);
+            }
+
+            if (gpuOptimizer_)
+            {
+                gpuOptimizer_->OnProcesses(
+                    processes, foreground);
+                state_.SetGpuOptimizer(
+                    gpuOptimizer_->Snapshot());
             }
             if (energy_ && tick % 5 == 0)
                 energy_->Refresh();

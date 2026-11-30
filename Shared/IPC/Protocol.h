@@ -39,7 +39,8 @@ inline constexpr const char* TrayVersion = "1.3.0";
         StopAb = 7,
         SetExperimentalProfile = 8,
         SetEtwStutterProbe = 9,
-        SetContainment = 10
+        SetContainment = 10,
+        SetGpuOptimizerConfig = 11
     };
 
     enum class ResponseType : std::uint32_t
@@ -1273,6 +1274,32 @@ inline constexpr const char* TrayVersion = "1.3.0";
                    r.Bool(v.evidence) &&
                    r.Pod(v.containedProcesses) &&
                    r.Pod(v.revertedProcesses) &&
+                   r.Str(v.status);
+        }
+
+        inline void Write(
+            Writer& w,
+            const Optimization::GpuOptimizerSnapshot& v)
+        {
+            w.Bool(v.enabled);
+            w.Pod(v.containedProcesses);
+            w.Pod(v.revertedProcesses);
+            w.Pod(v.foregroundGpuUsagePercent);
+            w.Pod(v.temperatureCelsius);
+            w.Bool(v.hasTemperature);
+            w.Str(v.status);
+        }
+
+        inline bool Read(
+            Reader& r,
+            Optimization::GpuOptimizerSnapshot& v)
+        {
+            return r.Bool(v.enabled) &&
+                   r.Pod(v.containedProcesses) &&
+                   r.Pod(v.revertedProcesses) &&
+                   r.Pod(v.foregroundGpuUsagePercent) &&
+                   r.Pod(v.temperatureCelsius) &&
+                   r.Bool(v.hasTemperature) &&
                    r.Str(v.status);
         }
 
