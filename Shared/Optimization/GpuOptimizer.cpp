@@ -7,6 +7,38 @@ namespace Optimization
 {
     namespace
     {
+        typedef enum _D3DKMT_SCHEDULINGPRIORITYCLASS {
+            D3DKMT_SCHEDULINGPRIORITYCLASS_IDLE = 0,
+            D3DKMT_SCHEDULINGPRIORITYCLASS_BELOW_NORMAL = 1,
+            D3DKMT_SCHEDULINGPRIORITYCLASS_NORMAL = 2,
+            D3DKMT_SCHEDULINGPRIORITYCLASS_ABOVE_NORMAL = 3,
+            D3DKMT_SCHEDULINGPRIORITYCLASS_HIGH = 4,
+            D3DKMT_SCHEDULINGPRIORITYCLASS_REALTIME = 5
+        } D3DKMT_SCHEDULINGPRIORITYCLASS;
+
+        void TrySetForegroundGpuPriority(DWORD pid)
+        {
+            if (pid == 0)
+                return;
+            HMODULE gdi = GetModuleHandleW(L"gdi32.dll");
+            if (!gdi)
+                gdi = LoadLibraryW(L"gdi32.dll");
+            if (!gdi)
+                return;
+            typedef LONG (WINAPI *PFN)(HANDLE, D3DKMT_SCHEDULINGPRIORITYCLASS);
+            auto fn = reinterpret_cast<PFN>(
+                GetProcAddress(gdi,
+                    "D3DKMTSetProcessSchedulingPriorityClass"));
+            if (!fn)
+                return;
+            HANDLE h = OpenProcess(
+                PROCESS_SET_INFORMATION, FALSE, pid);
+            if (!h)
+                return;
+            fn(h, D3DKMT_SCHEDULINGPRIORITYCLASS_ABOVE_NORMAL);
+            CloseHandle(h);
+        }
+
         std::string TargetText(
             DWORD processId, std::uint64_t startTime,
             const std::wstring& name)
@@ -93,6 +125,8 @@ namespace Optimization
             if (p.processId == foregroundPid)
                 foregroundGpu_ = p.gpuUsagePercent;
         }
+        if (enabled_ && foregroundPid != 0)
+            TrySetForegroundGpuPriority(foregroundPid);
 
         std::set<InstanceKey> wanted;
         for (const auto& process : snapshot.processes)
@@ -155,6 +189,18 @@ namespace Optimization
         PublishSnapshotLocked();
     }
 
+    void GpuOptimizer::SetAdapterMetrics(
+        const std::vector<double>& usage,
+        const std::vector<double>& temp,
+        const std::vector<std::string>& names)
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        adapterUsage_ = usage;
+        adapterTemp_ = temp;
+        adapterNames_ = names;
+        PublishSnapshotLocked();
+    }
+
     GpuOptimizerSnapshot GpuOptimizer::Snapshot() const
     {
         std::lock_guard<std::mutex> lock(mutex_);
@@ -163,6 +209,9 @@ namespace Optimization
         s.containedProcesses = contained_;
         s.revertedProcesses = reverted_;
         s.foregroundGpuUsagePercent = foregroundGpu_;
+        s.adapterUsagePercent = adapterUsage_;
+        s.adapterTemperatureCelsius = adapterTemp_;
+        s.adapterNames = adapterNames_;
         s.status = status_;
         return s;
     }
@@ -246,6 +295,9 @@ namespace Optimization
         s.containedProcesses = contained_;
         s.revertedProcesses = reverted_;
         s.foregroundGpuUsagePercent = foregroundGpu_;
+        s.adapterUsagePercent = adapterUsage_;
+        s.adapterTemperatureCelsius = adapterTemp_;
+        s.adapterNames = adapterNames_;
         s.status = status_;
         if (publisher_)
             publisher_(s);

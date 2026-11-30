@@ -36,6 +36,9 @@ namespace UI::Screens::GpuOptimizer
             UI::Widgets::Badge(
                 "Servicio requerido",
                 palette.Warning, palette);
+            UI::Widgets::MutedText(
+                "Conecta el servicio para activar.",
+                palette);
             UI::Widgets::EndCard();
             return command;
         }
@@ -71,6 +74,30 @@ namespace UI::Screens::GpuOptimizer
             "Uso GPU primer plano: %.1f%%",
             snap.foregroundGpuUsagePercent);
 
+        if (!snap.adapterNames.empty())
+        {
+            ImGui::Spacing();
+            ImGui::TextUnformatted("Adaptadores:");
+            for (std::size_t i = 0;
+                 i < snap.adapterNames.size(); ++i)
+            {
+                double usage = i < snap.adapterUsagePercent.size()
+                    ? snap.adapterUsagePercent[i]
+                    : 0.0;
+                ImGui::Text(
+                    "  %s: %.1f%%",
+                    snap.adapterNames[i].c_str(),
+                    usage);
+            }
+        }
+        else
+        {
+            UI::Widgets::MutedText(
+                "Sin datos de adaptadores (servicio en "
+                "sesion 0 o sin GPU).",
+                palette);
+        }
+
         if (snap.hasTemperature)
         {
             ImGui::Text(
@@ -83,6 +110,11 @@ namespace UI::Screens::GpuOptimizer
                 "Temperatura: no disponible (requiere "
                 "adaptador NVIDIA/AMD/Intel).",
                 palette);
+
+        ImGui::Text(
+            "Debug: service=%d enabled=%d",
+            serviceConnected ? 1 : 0,
+            snap.enabled ? 1 : 0);
         }
 
         if (!snap.status.empty())

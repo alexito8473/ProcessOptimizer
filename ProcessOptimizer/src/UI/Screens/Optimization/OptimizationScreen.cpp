@@ -382,6 +382,8 @@ namespace UI::Screens::Optimization
 
             ImGui::Spacing();
             ImGui::Text(
+                "API: %s", probe.api.c_str());
+            ImGui::Text(
                 T(language, Text::FrameProbeMetrics),
                 probe.fps,
                 probe.p50Ms,

@@ -554,9 +554,25 @@ namespace Service
                             command) ||
                         !gpuOptimizer_)
                     {
+                        std::ofstream dbg(
+                            "C:\\\\ProgramData\\\\ProcessOptimizer\\\\"
+                            "gpuopt-debug.log",
+                            std::ios::app);
+                        if (dbg)
+                            dbg << "handler FAIL deserialize or null\\n";
                         return false;
                     }
                     gpuOptimizer_->SetEnabled(command.enabled);
+                    {
+                        std::ofstream dbg(
+                            "C:\\\\ProgramData\\\\ProcessOptimizer\\\\"
+                            "gpuopt-debug.log",
+                            std::ios::app);
+                        if (dbg)
+                            dbg << "handler called enabled="
+                                << (command.enabled ? 1 : 0)
+                                << " ok\\n";
+                    }
                     Optimization::AuditEntry entry{};
                     entry.timeMs = GetTickCount64();
                     entry.action = command.enabled
@@ -856,6 +872,20 @@ namespace Service
             {
                 gpuOptimizer_->OnProcesses(
                     processes, foreground);
+                const auto gpuSnap =
+                    state_.Snapshot().gpu;
+                std::vector<double> usage;
+                std::vector<double> temp;
+                std::vector<std::string> names;
+                for (const auto& g : gpuSnap.gpus)
+                {
+                    usage.push_back(g.usagePercent);
+                    temp.push_back(0.0);
+                    names.push_back(
+                        WideToUtf8Local(g.name));
+                }
+                gpuOptimizer_->SetAdapterMetrics(
+                    usage, temp, names);
                 state_.SetGpuOptimizer(
                     gpuOptimizer_->Snapshot());
             }

@@ -646,9 +646,12 @@ namespace Optimization
 
             FrameProbeSnapshot result{};
             result.active = true;
+            result.api = "Unknown";
             result.processId = pid;
             result.lastUpdateMs = GetTickCount64();
             result.sampleCount = sampleCount;
+            result.api = sampleCount > 0
+                ? "DirectX" : "Vulkan/OpenGL";
             result.maxMs = maxInterval;
             result.syncInterval = maxSync;
             result.framesOver20Ms =

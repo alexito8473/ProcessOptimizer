@@ -33,6 +33,10 @@ namespace Optimization
                          DWORD foregroundPid);
         void RestoreAll();
         GpuOptimizerSnapshot Snapshot() const;
+        void SetAdapterMetrics(
+            const std::vector<double>& usage,
+            const std::vector<double>& temp,
+            const std::vector<std::string>& names);
 
         void PublishSnapshot();
         void PublishSnapshotLocked();
@@ -68,6 +72,9 @@ namespace Optimization
         std::uint32_t contained_ = 0;
         std::uint32_t reverted_ = 0;
         double foregroundGpu_ = 0.0;
+        std::vector<double> adapterUsage_;
+        std::vector<double> adapterTemp_;
+        std::vector<std::string> adapterNames_;
         std::string status_ = "Desactivado";
     };
 }

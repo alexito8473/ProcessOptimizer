@@ -334,6 +334,7 @@ namespace IPC
         case Request::SetExperimentalProfile:
         case Request::SetEtwStutterProbe:
         case Request::SetContainment:
+        case Request::SetGpuOptimizerConfig:
         {
             const bool handled =
                 handler_ &&

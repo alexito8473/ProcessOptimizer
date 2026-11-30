@@ -2,6 +2,7 @@
 #include "Window.h"
 #include "Service/MonitorState.h"
 #include "../../../resource.h"
+#include <fstream>
 #include <imgui.h>
 #include <imgui_impl_win32.h>
 
@@ -986,8 +987,21 @@ void Window::RenderRegionContent()
         if (gpuCommand.toggle)
         {
             IPC::PipeClient client;
-            client.SetGpuOptimizerConfig(
-                gpuCommand.enabled);
+            const bool ok =
+                client.SetGpuOptimizerConfig(
+                    gpuCommand.enabled);
+
+            std::ofstream dbg(
+                "C:\\\\ProgramData\\\\ProcessOptimizer\\\\"
+                "gpuopt-debug.log",
+                std::ios::app);
+            if (dbg)
+                dbg << "UI toggle enabled="
+                    << (gpuCommand.enabled ? 1 : 0)
+                    << " result=" << (ok ? 1 : 0)
+                    << " issue=" << static_cast<int>(
+                           client.LastIssue())
+                    << "\\n";
 
             scheduler_.Invalidate(
                 UI::Core::UiComponent::OptimizationPage);

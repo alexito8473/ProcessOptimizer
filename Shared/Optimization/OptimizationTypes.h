@@ -225,6 +225,7 @@ namespace Optimization
     struct FrameProbeSnapshot
     {
         bool active = false;
+        std::string api = "Unknown";
         DWORD processId = 0;
         std::uint64_t lastUpdateMs = 0;
         std::uint32_t sampleCount = 0;
@@ -292,6 +293,9 @@ namespace Optimization
         double foregroundGpuUsagePercent = 0.0;
         double temperatureCelsius = 0.0;
         bool hasTemperature = false;
+        std::vector<double> adapterUsagePercent;
+        std::vector<double> adapterTemperatureCelsius;
+        std::vector<std::string> adapterNames;
         std::string status;
     };
 

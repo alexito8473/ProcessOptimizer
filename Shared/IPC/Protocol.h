@@ -1162,6 +1162,7 @@ inline constexpr const char* TrayVersion = "1.3.0";
             const Optimization::FrameProbeSnapshot& v)
         {
             w.Bool(v.active);
+            w.Str(v.api);
             w.Pod(v.processId);
             w.Pod(v.lastUpdateMs);
             w.Pod(v.sampleCount);
@@ -1184,6 +1185,7 @@ inline constexpr const char* TrayVersion = "1.3.0";
             Optimization::FrameProbeSnapshot& v)
         {
             return r.Bool(v.active) &&
+                   r.Str(v.api) &&
                    r.Pod(v.processId) &&
                    r.Pod(v.lastUpdateMs) &&
                    r.Pod(v.sampleCount) &&
@@ -1287,6 +1289,12 @@ inline constexpr const char* TrayVersion = "1.3.0";
             w.Pod(v.foregroundGpuUsagePercent);
             w.Pod(v.temperatureCelsius);
             w.Bool(v.hasTemperature);
+            w.Vec(v.adapterUsagePercent,
+                  [](Writer& w, const auto& x) { w.Pod(x); });
+            w.Vec(v.adapterTemperatureCelsius,
+                  [](Writer& w, const auto& x) { w.Pod(x); });
+            w.Vec(v.adapterNames,
+                  [](Writer& w, const auto& x) { w.Str(x); });
             w.Str(v.status);
         }
 
@@ -1300,6 +1308,12 @@ inline constexpr const char* TrayVersion = "1.3.0";
                    r.Pod(v.foregroundGpuUsagePercent) &&
                    r.Pod(v.temperatureCelsius) &&
                    r.Bool(v.hasTemperature) &&
+                   r.Vec(v.adapterUsagePercent,
+                         [](Reader& r, auto& x) { return r.Pod(x); }) &&
+                   r.Vec(v.adapterTemperatureCelsius,
+                         [](Reader& r, auto& x) { return r.Pod(x); }) &&
+                   r.Vec(v.adapterNames,
+                         [](Reader& r, auto& x) { return r.Str(x); }) &&
                    r.Str(v.status);
         }
 
@@ -1437,6 +1451,7 @@ inline constexpr const char* TrayVersion = "1.3.0";
             Write(w, v.containment);
             Write(w, v.stutter);
             Write(w, v.energy);
+            Write(w, v.gpuOptimizer);
             Write(w, v.diagnostics);
             w.Vec(v.audit, [](Writer& w, const auto& v) { Write(w, v); });
             w.Vec(v.processes, [](Writer& w, const auto& v) { Write(w, v); });
@@ -1460,6 +1475,7 @@ inline constexpr const char* TrayVersion = "1.3.0";
                    Read(r, v.containment) &&
                    Read(r, v.stutter) &&
                    Read(r, v.energy) &&
+                   Read(r, v.gpuOptimizer) &&
                    Read(r, v.diagnostics) &&
                    r.Vec(v.audit, [](Reader& r, auto& v) { return Read(r, v); }) &&
                    r.Vec(v.processes, [](Reader& r, auto& v) { return Read(r, v); }) &&
